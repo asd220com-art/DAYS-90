@@ -4,7 +4,7 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     name: Build debug APK
@@ -28,3 +28,9 @@ jobs:
           name: 90-DAYS-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=v$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          gh release view $V || gh release create $V app/build/outputs/apk/debug/*.apk --title "Thabat $V" --notes "Update"
